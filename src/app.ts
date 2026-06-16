@@ -75,7 +75,7 @@ app.post("/comentarios/:id/editar", (req,res) => {
   if (!req.session.userId) { res.redirect("/login"); return; }
   const coments = carregarComentarios();
   const c = coments.find((c:any) => c.id === Number(req.params.id));
-  // ⚠️ VULNERABILIDADE 8: IDOR — não verifica se é o dono!
+  if (req.session.userRole !== "admin" && c.userId !== req.session.userId) { req.session.flash = "Não autorizado."; res.redirect("/"); return; }
   if (c) { c.texto = req.body.texto; salvarComentarios(coments); }
   res.redirect("/");
 });
