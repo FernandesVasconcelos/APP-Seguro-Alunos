@@ -99,8 +99,7 @@ app.get("/api/usuarios", (req,res) => {
 
 // ADMIN (sem guard!)
 app.get("/admin", (req,res) => {
-  // ⚠️ VULNERABILIDADE 11: sem requireRole! Qualquer logado acessa!
-  if (!req.session.userId) { res.redirect("/login"); return; }
+  if (!req.session.userId || req.session.userRole) { req.session.flash = "Não autorizado!"; res.redirect("/login"); return; }
   res.render("admin", { usuarios: carregarUsers(), flash:null });
 });
 
