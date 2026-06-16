@@ -19,16 +19,17 @@ function salvarUsers(u:any[]) { writeFileSync("dados/usuarios.json", JSON.string
 function carregarComentarios() { try{return JSON.parse(readFileSync("dados/comentarios.json","utf-8"));}catch{return [];} }
 function salvarComentarios(c:any[]) { writeFileSync("dados/comentarios.json", JSON.stringify(c,null,2)); }
 
+const saltRounds = 10;
+
 // LOGIN
 app.get("/login", (req,res) => { const flash=req.session.flash||null; req.session.flash=null; res.render("login",{flash}); });
 app.post("/login", (req,res) => {
   const {email,senha} = req.body;
   const users = carregarUsers();
-  // ⚠️ VULNERABILIDADE 3: comparação de senha em texto puro!
-  const user = users.find((u:any) => u.email === email && u.senha === senha);
-  if (!user) { req.session.flash = "Email não encontrado ou senha errada.";
-  // ⚠️ VULNERABILIDADE 4: revela SE o email existe
-    res.redirect("/login"); return; }
+  const senhaHash = bcrypt.hash(senha, saltRounds)
+  const user = users.find((u:any) => u.email === email && u.senha === senhaHash);
+  if (!user) { req.session.flash = "Email ou senha incorretos.";
+  res.redirect("/login"); return; }
   req.session.userId = user.id; req.session.userName = user.nome; req.session.userRole = user.role;
   res.redirect("/");
 });
