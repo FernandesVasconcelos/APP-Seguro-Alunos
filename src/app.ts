@@ -61,10 +61,11 @@ app.get("/", (req,res) => {
 
 app.post("/comentar", (req,res) => {
   if (!req.session.userId) { res.redirect("/login"); return; }
-  // ⚠️ VULNERABILIDADE 7: sem validação do texto!
   const coments = carregarComentarios();
+  const textoSanitizado = validator.escape(req.body.texto);
+  if (coments.length >= 100 || !req.body.texto.trim) { req.session.flash = "Erro ao comentar."; res.redirect("/"); return; }
   coments.push({ id: coments.length+1, userId: req.session.userId, autor: req.session.userName,
-    texto: req.body.texto, data: new Date().toLocaleDateString("pt-BR") });
+    texto: textoSanitizado, data: new Date().toLocaleDateString("pt-BR") });
   salvarComentarios(coments);
   res.redirect("/");
 });
