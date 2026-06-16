@@ -84,7 +84,7 @@ app.post("/comentarios/:id/editar", (req,res) => {
 app.post("/comentarios/:id/remover", (req,res) => {
   if (!req.session.userId) { res.redirect("/login"); return; }
   let coments = carregarComentarios();
-  // ⚠️ VULNERABILIDADE 9: IDOR — não verifica se é o dono!
+  if (req.session.userRole !== "admin") { req.session.flash = "Não autorizado."; res.redirect("/"); return; }
   coments = coments.filter((c:any) => c.id !== Number(req.params.id));
   salvarComentarios(coments);
   res.redirect("/");
