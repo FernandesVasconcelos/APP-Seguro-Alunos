@@ -93,8 +93,8 @@ app.post("/comentarios/:id/remover", (req,res) => {
 // API USUÁRIOS
 app.get("/api/usuarios", (req,res) => {
   const users = carregarUsers();
-  // ⚠️ VULNERABILIDADE 10: retorna SENHA na resposta!
-  res.json(users);
+  const usersSalvos = users.map((u:any) => ({ id:u.id, nome:u.nome, email:u.email, role:u.role }));
+  res.json(usersSalvos);
 });
 
 // ADMIN (sem guard!)
