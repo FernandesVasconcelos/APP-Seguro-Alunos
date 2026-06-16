@@ -2,6 +2,7 @@ import express from "express";
 import session from "express-session";
 import { readFileSync, writeFileSync } from "fs";
 import bcrypt from "bcrypt";
+import validator from "validator";
 
 const app = express();
 app.use(express.json());
@@ -38,6 +39,9 @@ app.post("/login", (req,res) => {
 app.get("/registro", (req,res) => { res.render("registro",{flash:null}); });
 app.post("/registro", (req,res) => {
   const {nome,email,senha} = req.body;
+  if (validator.isEmail(email) || validator.normalizeEmail(email)) { 
+    req.session.flash = "Email inválido!";
+    res.redirect("/registro"); return; }
   // ⚠️ VULNERABILIDADE 5: sem validação no back-end!
   const users = carregarUsers();
   // ⚠️ VULNERABILIDADE 6: senha salva em texto puro!
