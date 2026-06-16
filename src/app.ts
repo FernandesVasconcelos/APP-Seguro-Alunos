@@ -1,6 +1,7 @@
 import express from "express";
 import session from "express-session";
 import { readFileSync, writeFileSync } from "fs";
+import bcrypt from "bcrypt";
 
 const app = express();
 app.use(express.json());
