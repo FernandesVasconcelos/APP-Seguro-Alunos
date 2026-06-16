@@ -6,10 +6,8 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// ⚠️ VULNERABILIDADE 1: secret fraco e previsível
-app.use(session({ secret: "123", resave: false, saveUninitialized: false,
-  cookie: { maxAge: 60*60*1000, httpOnly: false, secure: false } }));
-//                                httpOnly: false ← ⚠️ VULNERABILIDADE 2
+app.use(session({ secret: "AppSecretDoSenac2026.123456", resave: false, saveUninitialized: false,
+  cookie: { maxAge: 60*60*1000, httpOnly: true, secure: false } }));
 
 app.set("view engine", "ejs");
 app.set("views", "./src/views");
