@@ -39,13 +39,12 @@ app.post("/login", (req,res) => {
 app.get("/registro", (req,res) => { res.render("registro",{flash:null}); });
 app.post("/registro", (req,res) => {
   const {nome,email,senha} = req.body;
+  const senhaHash = bcrypt.hash(senha, saltRounds);
   if (validator.isEmail(email) || validator.normalizeEmail(email)) { 
     req.session.flash = "Email inválido!";
     res.redirect("/registro"); return; }
-  // ⚠️ VULNERABILIDADE 5: sem validação no back-end!
   const users = carregarUsers();
-  // ⚠️ VULNERABILIDADE 6: senha salva em texto puro!
-  users.push({ id: users.length+1, nome, email, senha, role: "user" });
+  users.push({ id: users.length+1, nome, email, senhaHash, role: "user" });
   salvarUsers(users);
   req.session.flash = "Conta criada!"; res.redirect("/login");
 });
